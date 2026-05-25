@@ -2,7 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 
-const dbType = (process.env.DB_TYPE || 'sqlite').toLowerCase();
+const dbType = (process.env.DB_TYPE || 'sqlite').trim().toLowerCase();
 const isMySQL = dbType === 'mysql';
 
 let sqliteDb = null;
@@ -12,11 +12,11 @@ let mysqlPool = null;
 async function initDb() {
   if (isMySQL) {
     const mysql = require('mysql2/promise');
-    const host = process.env.MYSQL_HOST || '127.0.0.1';
+    const host = (process.env.MYSQL_HOST || '127.0.0.1').trim();
     const port = parseInt(process.env.MYSQL_PORT) || 3306;
-    const user = process.env.MYSQL_USER || 'root';
-    const password = process.env.MYSQL_PASSWORD || '';
-    const database = process.env.MYSQL_DATABASE || 'exams';
+    const user = (process.env.MYSQL_USER || 'root').trim();
+    const password = (process.env.MYSQL_PASSWORD || '').trim();
+    const database = (process.env.MYSQL_DATABASE || 'exams').trim();
 
     console.log(`Connecting to MySQL server at ${host}:${port}...`);
     
