@@ -143,6 +143,39 @@ async function seedDefaultData(fileMappings = []) {
 
 // --- API ROUTES ---
 
+// Diagnostics Route
+app.get('/api/diagnose', async (req, res) => {
+  const fs = require('fs');
+  const path = require('path');
+  const diagnostics = {
+    timestamp: new Date().toISOString(),
+    __dirname: __dirname,
+    cwd: process.cwd()
+  };
+
+  try {
+    diagnostics.varTask = fs.readdirSync('/var/task');
+  } catch (err) {
+    diagnostics.varTaskError = err.message;
+  }
+
+  try {
+    diagnostics.varTaskQuestions = fs.readdirSync('/var/task/questions_source');
+  } catch (err) {
+    diagnostics.varTaskQuestionsError = err.message;
+  }
+
+  try {
+    const allExams = await db.exams.getAll();
+    diagnostics.examsCount = allExams.length;
+    diagnostics.exams = allExams;
+  } catch (err) {
+    diagnostics.examsError = err.message;
+  }
+
+  res.json(diagnostics);
+});
+
 // Auth Route
 app.post('/api/login', async (req, res) => {
   const { username, password, role } = req.body;
