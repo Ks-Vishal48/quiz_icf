@@ -1,0 +1,21 @@
+{
+  "name": "quiz-icf",
+  "version": "1.0.0",
+  "description": "ICF Quiz Portal - Student and Admin Exam System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently \"node server.js\" \"npm run dev --prefix client\"",
+    "build-client": "npm run build --prefix client",
+    "build-prod": "npm install && npm install --prefix client && npm run build-client",
+    "setup": "npm install && npm install --prefix client"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2",
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2",
+    "mysql2": "^3.22.3",
+    "serverless-http": "^4.0.0"
+  }
+}
