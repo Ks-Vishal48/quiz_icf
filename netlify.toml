@@ -3,6 +3,10 @@
   publish = "client/dist"
   functions = "netlify/functions"
 
+[functions]
+  included_files = ["questions_source/**"]
+
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
