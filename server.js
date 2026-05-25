@@ -136,6 +136,39 @@ async function seedDefaultData(fileMappings = []) {
 
 // --- API ROUTES ---
 
+// Diagnostics Route
+app.get('/api/diagnose', async (req, res) => {
+  const diagnostics = {
+    timestamp: new Date().toISOString(),
+    env: {
+      DB_TYPE: process.env.DB_TYPE,
+      MYSQL_HOST: process.env.MYSQL_HOST,
+      MYSQL_PORT: process.env.MYSQL_PORT,
+      MYSQL_USER: process.env.MYSQL_USER,
+      MYSQL_DATABASE: process.env.MYSQL_DATABASE,
+      HAS_PASSWORD: !!process.env.MYSQL_PASSWORD
+    }
+  };
+
+  try {
+    await db.initDb();
+    diagnostics.initDbStatus = "success";
+  } catch (err) {
+    diagnostics.initDbStatus = "failed";
+    diagnostics.initDbError = err.message;
+    diagnostics.initDbStack = err.stack;
+  }
+
+  try {
+    const allStudents = await db.students.getAll();
+    diagnostics.studentsQuery = `Success: found ${allStudents.length} students.`;
+  } catch (err) {
+    diagnostics.studentsQuery = `Failed: ${err.message}`;
+  }
+
+  res.json(diagnostics);
+});
+
 // Auth Route
 app.post('/api/login', async (req, res) => {
   const { username, password, role } = req.body;
