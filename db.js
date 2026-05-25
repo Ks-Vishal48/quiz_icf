@@ -538,8 +538,9 @@ const exams = {
         );
         const examId = examResult.insertId;
 
-        for (const qId of questionIds) {
-          await conn.query('INSERT INTO exam_questions (exam_id, question_id) VALUES (?, ?)', [examId, qId]);
+        if (questionIds.length > 0) {
+          const values = questionIds.map(qId => [examId, qId]);
+          await conn.query('INSERT INTO exam_questions (exam_id, question_id) VALUES ?', [values]);
         }
         await conn.commit();
         return examId;
