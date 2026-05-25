@@ -2,15 +2,17 @@ const fs = require('fs');
 const path = require('path');
 const db = require('./db');
 
+const rootDir = __dirname.includes('netlify') || __dirname.includes('.netlify') ? path.join(__dirname, '..', '..') : __dirname;
+
 const filesToImport = [
-  path.join(__dirname, 'questions_source', 'Quiz_hardware2.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_net1.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_net2.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_net3.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_net4.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_rlyapp2.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_rly_app1.txt'),
-  path.join(__dirname, 'questions_source', 'Quiz_hardware1 (1).txt')
+  path.join(rootDir, 'questions_source', 'Quiz_hardware2.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_net1.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_net2.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_net3.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_net4.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_rlyapp2.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_rly_app1.txt'),
+  path.join(rootDir, 'questions_source', 'Quiz_hardware1 (1).txt')
 ];
 
 function cleanValue(val) {
