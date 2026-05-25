@@ -437,6 +437,42 @@ const questions = {
       return result.lastInsertRowid;
     }
   },
+  insertBulk: async (questionsList) => {
+    if (questionsList.length === 0) return [];
+    if (isMySQL) {
+      const values = questionsList.map(q => [
+        q.original_id, q.question, q.option_a, q.option_b, q.option_c, q.option_d, q.answer, q.source, q.status, q.tips, q.topic, q.slno, q.difficulty_level, q.hide_flag
+      ]);
+      const [result] = await mysqlPool.query(`
+        INSERT INTO questions (
+          original_id, question, option_a, option_b, option_c, option_d, answer, source, status, tips, topic, slno, difficulty_level, hide_flag
+        ) VALUES ?
+      `, [values]);
+      const startId = result.insertId;
+      return questionsList.map((_, index) => startId + index);
+    } else {
+      sqliteDb.exec('BEGIN TRANSACTION');
+      try {
+        const stmt = sqliteDb.prepare(`
+          INSERT INTO questions (
+            original_id, question, option_a, option_b, option_c, option_d, answer, source, status, tips, topic, slno, difficulty_level, hide_flag
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+        const ids = [];
+        for (const q of questionsList) {
+          const result = stmt.run(
+            q.original_id, q.question, q.option_a, q.option_b, q.option_c, q.option_d, q.answer, q.source, q.status, q.tips, q.topic, q.slno, q.difficulty_level, q.hide_flag
+          );
+          ids.push(result.lastInsertRowid);
+        }
+        sqliteDb.exec('COMMIT');
+        return ids;
+      } catch (err) {
+        sqliteDb.exec('ROLLBACK');
+        throw err;
+      }
+    }
+  },
   clearAll: async () => {
     if (isMySQL) {
       await mysqlPool.query('DELETE FROM questions');

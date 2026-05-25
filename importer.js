@@ -54,7 +54,7 @@ async function importQuizFiles(force = false) {
         continue;
       }
 
-      const fileIds = [];
+      const questionsList = [];
 
       // Parse data lines
       for (let i = 1; i < lines.length; i++) {
@@ -86,7 +86,7 @@ async function importQuizFiles(force = false) {
           continue;
         }
 
-        const insertId = await db.questions.insert({
+        questionsList.push({
           original_id: originalId,
           question: questionText,
           option_a: optionA,
@@ -102,16 +102,19 @@ async function importQuizFiles(force = false) {
           difficulty_level: diffVal,
           hide_flag: hideVal
         });
-
-        fileIds.push(insertId);
-        importedCount++;
       }
-      
-      fileMappings.push({
-        fileName: path.basename(filePath),
-        questionIds: fileIds
-      });
-      console.log(`Successfully parsed file: ${path.basename(filePath)} (${fileIds.length} questions)`);
+
+      if (questionsList.length > 0) {
+        const fileIds = await db.questions.insertBulk(questionsList);
+        importedCount += fileIds.length;
+        fileMappings.push({
+          fileName: path.basename(filePath),
+          questionIds: fileIds
+        });
+        console.log(`Successfully parsed file: ${path.basename(filePath)} (${fileIds.length} questions)`);
+      } else {
+        console.log(`No questions found in file: ${path.basename(filePath)}`);
+      }
     } catch (err) {
       console.error(`Error reading or parsing ${filePath}:`, err.message);
     }
