@@ -86,6 +86,13 @@ async function seedDefaultData(fileMappings = []) {
             desc = `Evaluation quiz compiled from raw database file: ${fileName}`;
           }
 
+          // Duplicate safety check
+          const existingExams = await db.exams.getAll();
+          if (existingExams.some(e => e.title === title)) {
+            console.log(`Exam "${title}" already exists, skipping creation.`);
+            continue;
+          }
+
           await db.exams.create(title, desc, duration, difficulty, 50, questionIds);
           console.log(`Created Exam: "${title}" (${questionIds.length} questions, Difficulty: ${difficulty}, Pass Mark: 50%)`);
         }
@@ -495,10 +502,19 @@ app.get('*', (req, res, next) => {
 async function startServer() {
   await db.initDb();
 
-  // Clean transition to 8-exam setup: if old exams are found, force-re-import questions to get mappings
+  // Clean transition to 8-exam setup: if old exams or incomplete sets are found, force-re-import
   const allExams = await db.exams.getAll();
   const hasOldExams = allExams.some(e => e.title === 'Computer Hardware Essentials');
-  const forceReload = hasOldExams || (allExams.length === 0);
+  
+  // If the user has duplicate or missing exams, clean them up to ensure exactly the 8 required exams are present
+  const forceReload = hasOldExams || (allExams.length < 8) || new Set(allExams.map(e => e.title)).size < allExams.length;
+
+  if (forceReload) {
+    console.log('Clearing old/duplicate exams to ensure a clean 8-exam setup...');
+    for (const exam of allExams) {
+      await db.exams.delete(exam.id);
+    }
+  }
 
   const { fileMappings } = await importer.importQuizFiles(forceReload);
   await seedDefaultData(fileMappings);
