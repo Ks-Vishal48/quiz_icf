@@ -20,9 +20,13 @@ async function initDb() {
 
     console.log(`Connecting to MySQL server at ${host}:${port}...`);
     
+    // TiDB Cloud Serverless requires SSL/TLS connection. 
+    // We dynamically enable SSL if the host is a TiDB Cloud database.
+    const sslConfig = host.includes('tidbcloud.com') ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined;
+    
     // 1. First connect without selecting database to ensure database exists
     try {
-      const conn = await mysql.createConnection({ host, port, user, password });
+      const conn = await mysql.createConnection({ host, port, user, password, ssl: sslConfig });
       await conn.query(`CREATE DATABASE IF NOT EXISTS \`${database}\``);
       await conn.end();
       console.log(`Verified/Created MySQL Database: "${database}"`);
@@ -38,6 +42,7 @@ async function initDb() {
       user,
       password,
       database,
+      ssl: sslConfig,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0
